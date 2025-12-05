@@ -10,13 +10,28 @@ open_file:
     syscall
 
     cmp rax, 0
-    jl .open_error
+    jl open_error
 
     mov rsp, rbp
     pop rbp
     ret
 
-.open_error:
+close_file:
+    push rbp
+    mov rbp, rsp
+
+    mov rdi, rax
+    mov rax, 3        ; syscall close
+    syscall
+
+   cmp rax, 0        ; Check close return value
+   jl close_error    ; Handle close error
+
+    mov rsp, rbp
+    pop rbp
+    ret
+
+open_error:
    ; Handle open error
    mov rsi, open_err_msg
    mov rdx, open_err_msg_len

@@ -11,21 +11,17 @@ _start:
    mov rax, 0                 ; syscall read
    mov rdi, [opened_file]
    mov rsi, buffer
-   mov rdx, 8
+   mov rdx, 14
    syscall
 
-   mov rax, 1                 ; syscall read
+   mov rax, 1                 ; syscall zrite
    mov rdi, 1
    mov rsi, buffer
-   mov rdx, 8
+   mov rdx, 14
    syscall
 
-   mov rax, 3        ; syscall close
-   mov rdi, [opened_file]
-   syscall
-
-   cmp rax, 0        ; Check close return value
-   jl close_error    ; Handle close error
+   mov rax, [opened_file]        ; syscall close
+   call close_file
 
    mov rax, 60       ; syscall exit
    mov rdi, 0        ; exit code succes
@@ -38,6 +34,6 @@ filepath db './test', 0
 section .bss
 
 opened_file resd 1
-buffer resb 8 ;define a buffer of 8 bytes
+buffer resb 14 ;define a buffer of 14 bytes
 
 %include "src/file_manag.asm"
