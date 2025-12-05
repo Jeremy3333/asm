@@ -8,7 +8,17 @@ _start:
 
    mov [opened_file], rax
 
-   
+   mov rax, 0                 ; syscall read
+   mov rdi, [opened_file]
+   mov rsi, buffer
+   mov rdx, 8
+   syscall
+
+   mov rax, 1                 ; syscall read
+   mov rdi, 1
+   mov rsi, buffer
+   mov rdx, 8
+   syscall
 
    mov rax, 3        ; syscall close
    mov rdi, [opened_file]
