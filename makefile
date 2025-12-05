@@ -1,66 +1,35 @@
-# Compiler and flags
-NASM = nasm
-NASM_FLAGS = -f elf64
-LD = ld
-LD_FLAGS =
-
-# Directories
-BIN_DIR = bin
-OBJ_DIR = $(BIN_DIR)/obj
-SRC_DIR = src
-
-# Targets
-TARGET = $(BIN_DIR)/main
-DEBUG_TARGET = $(BIN_DIR)/main_debug
-
-# Object files
-OBJS = $(OBJ_DIR)/main.o $(OBJ_DIR)/file_manag.o
-DEBUG_OBJS = $(OBJ_DIR)/main_debug.o $(OBJ_DIR)/file_manag_debug.o
-
 # Default target
-all: $(TARGET)
+all: bin/main
 
 # Debug target
-debug: $(DEBUG_TARGET)
+debug: bin/main_debug
 
 # Release linking
-$(TARGET): $(OBJS)
-	$(LD) $(LD_FLAGS) -o $@ $^
+bin/main: bin/obj/ bin/obj/main.o bin/obj/file_manag.o
+	ld -o bin/main bin/obj/main.o bin/obj/file_manag.o
 
 # Debug linking (with debug symbols)
-$(DEBUG_TARGET): $(DEBUG_OBJS)
-	$(LD) $(LD_FLAGS) -o $@ $^
+bin/main_debug: bin/obj/ bin/obj/main_debug.o bin/obj/file_manag_debug.o
+	ld -o bin/main_debug bin/obj/main_debug.o bin/obj/file_manag_debug.o
 
 # Release compilation
-$(OBJ_DIR)/main.o: main.asm
-	$(NASM) $(NASM_FLAGS) -o $@ $<
+bin/obj/main.o: main.asm
+	nasm -w+all -f elf64 -o bin/obj/main.o main.asm
 
-$(OBJ_DIR)/file_manag.o: $(SRC_DIR)/file_manag.asm
-	$(NASM) $(NASM_FLAGS) -o $@ $<
+bin/obj/file_manag.o: src/file_manag.asm
+	nasm -w+all -f elf64 -o bin/obj/file_manag.o src/file_manag.asm
 
 # Debug compilation (with debug symbols)
-$(OBJ_DIR)/main_debug.o: main.asm
-	$(NASM) $(NASM_FLAGS) -F dwarf -g -o $@ $<
+bin/obj/main_debug.o: main.asm
+	nasm -w+all -f elf64 -F dwarf -g -o bin/obj/main_debug.o main.asm
 
-$(OBJ_DIR)/file_manag_debug.o: $(SRC_DIR)/file_manag.asm
-	$(NASM) $(NASM_FLAGS) -F dwarf -g -o $@ $<
+bin/obj/file_manag_debug.o: src/file_manag.asm
+	nasm -w+all -f elf64 -F dwarf -g -o bin/obj/file_manag_debug.o src/file_manag.asm
 
 # Directory creation
-$(OBJ_DIR):
-	mkdir -p $(OBJ_DIR)
-
-# Dependencies for object files (ensure directory exists)
-$(OBJ_DIR)/%.o: | $(OBJ_DIR)
+bin/obj/:
+	mkdir -p bin/obj
 
 # Clean targets
 clean:
-	rm -rfv $(OBJ_DIR)/*.o $(TARGET) $(DEBUG_TARGET)
-
-clean_debug:
-	rm -rfv $(OBJ_DIR)/*_debug.o $(DEBUG_TARGET)
-
-clean_all:
-	rm -rfv $(BIN_DIR)
-
-# Phony targets
-.PHONY: all debug clean clean_debug clean_all
+	rm -rfv bin

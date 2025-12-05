@@ -1,14 +1,14 @@
 section .text
    global _start
 
-%include "src/file_manag.asm" 
-
 _start:
 
    mov rax, filepath
    call open_file
 
    mov [opened_file], rax
+
+   
 
    mov rax, 3        ; syscall close
    mov rdi, [opened_file]
@@ -23,9 +23,11 @@ _start:
 
 section .data
 
-filepath db './test'
+filepath db './test', 0
 
 section .bss
 
-opened_file resd 1 
+opened_file resd 1
 buffer resb 8 ;define a buffer of 8 bytes
+
+%include "src/file_manag.asm"

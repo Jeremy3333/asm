@@ -6,22 +6,22 @@ open_file:
 
     mov rdi, rax        ; open from filepath
     mov rax, 2          ; syscall open
-    mov rsi, 0 
+    mov rsi, 0
     syscall
 
-    cmp rax, 0        ; Check if file descriptor is valid (0 = stdin)
-    jl .open_error     ; Jump to error handling if negative (error)
+    cmp rax, 0
+    jl .open_error
 
     mov rsp, rbp
     pop rbp
     ret
-    
+
 .open_error:
    ; Handle open error
    mov rsi, open_err_msg
    mov rdx, open_err_msg_len
    call print_error
-   
+
    mov rax, 60
    mov rdi, 1          ; Exit code 1 for error
    syscall
@@ -31,7 +31,7 @@ close_error:
    mov rsi, close_err_msg
    mov rdx, close_err_msg_len
    call print_error
-   
+
    mov rax, 60
    mov rdi, 2          ; Exit code 2 for close error
    syscall
@@ -43,11 +43,11 @@ print_error:
     push rdi
     push rsi
     push rdx
-    
+
     mov rdi, 2          ; stderr file descriptor
     mov rax, 1          ; sys_write
     syscall
-    
+
     pop rdx
     pop rsi
     pop rdi
